@@ -1,15 +1,18 @@
-SEAN BANK — STAGE 3 ADMIN DEMO
+SEAN BANK — STAGE 3.1 ADMIN DEMO UPDATE
 
-This is an additional standalone admin demonstration page. It does not replace the existing customer website files.
-
-UPLOAD THESE THREE FILES to the root of the existing BANK-SEAN GitHub repository:
+Upload/replace ONLY these three files in the root of the existing BANK-SEAN GitHub repository:
 - admin.html
 - admin.css
 - admin.js
-
-Do not delete or replace index.html, style.css, script.js, or README.md.
+Do not replace index.html, style.css, script.js, or README.md.
 
 After Vercel deploys, open:
 https://bank-sean.vercel.app/admin.html
 
-This admin page uses illustrative sample customer and transaction records only. Its status changes are temporary in the current page and do not modify customer accounts in the existing demo. There is no secure admin authentication, server, database, or real banking connection. Do not use real personal or financial information.
+DEMO ADMIN LOGIN
+Email: admin@seanbank.test
+Password: AdminDemo2026!
+
+The admin login is a front-end demonstration gate only. The credential is visible in the JavaScript source and is NOT secure authentication. Anyone with access to the website source can bypass it. Do not use real customer data or rely on this page to protect a real banking service.
+
+The activate/deactivate buttons change illustrative sample customer records and update the dashboard totals. Changes are saved in the current browser's local storage. They do not modify the customer login system, other users' browsers, a database, or real accounts.
