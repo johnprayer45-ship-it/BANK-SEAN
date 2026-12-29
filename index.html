@@ -8,7 +8,33 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="app-shell">
+  <section class="auth-screen" id="authScreen">
+    <div class="auth-brand"><span class="brand-mark">S</span><span>SEAN<span class="brand-light">BANK</span></span></div>
+    <div class="auth-card">
+      <div class="auth-mark">S</div>
+      <p class="auth-eyebrow">WELCOME TO SEAN BANK</p>
+      <h1 id="authTitle">Sign in to your account</h1>
+      <p class="auth-description" id="authDescription">Access your demo banking dashboard.</p>
+      <form id="loginForm" class="auth-form">
+        <label for="loginEmail">EMAIL ADDRESS</label><input id="loginEmail" type="email" required autocomplete="username" placeholder="you@example.com">
+        <label for="loginPassword">PASSWORD</label><div class="password-wrap"><input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Enter your password"><button type="button" class="show-password" data-toggle-password="loginPassword">Show</button></div>
+        <p class="auth-error" id="loginError" role="alert"></p>
+        <button class="auth-submit" type="submit">Sign in <span>→</span></button>
+      </form>
+      <form id="registerForm" class="auth-form" hidden>
+        <label for="registerName">FULL NAME</label><input id="registerName" required maxlength="60" autocomplete="name" placeholder="Your full name">
+        <label for="registerEmail">EMAIL ADDRESS</label><input id="registerEmail" type="email" required autocomplete="email" placeholder="you@example.com">
+        <label for="registerPassword">CREATE PASSWORD</label><div class="password-wrap"><input id="registerPassword" type="password" required minlength="6" autocomplete="new-password" placeholder="At least 6 characters"><button type="button" class="show-password" data-toggle-password="registerPassword">Show</button></div>
+        <p class="auth-error" id="registerError" role="alert"></p>
+        <button class="auth-submit" type="submit">Create demo account <span>→</span></button>
+      </form>
+      <p class="auth-switch" id="authSwitch">New to Sean Bank? <button type="button" id="showRegister">Create an account</button></p>
+      <div class="auth-demo"><b>DEMO ACCESS</b><span>Email: demo@seanbank.test</span><span>Password: Demo1234</span></div>
+      <p class="auth-disclaimer">Demo only. Do not enter real passwords or financial information. This sign-in is stored only in this browser and is not bank-grade security.</p>
+    </div>
+    <p class="auth-footer">© 2026 Sean Bank · Fictional banking demonstration</p>
+  </section>
+  <div class="app-shell" id="appShell">
     <aside class="sidebar" id="sidebar">
       <a class="brand" href="#" aria-label="Sean Bank home">
         <span class="brand-mark">S</span><span>SEAN<span class="brand-light">BANK</span></span>

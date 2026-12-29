@@ -39,3 +39,19 @@ $("privacySwitch").addEventListener("change",e=>{hidden=e.target.checked;updateB
 $("resetData").addEventListener("click",()=>showModal("Reset demo account?","This restores the original sample balance and transactions.",'<button class="secondary-btn" id="noReset">Cancel</button><button class="primary-btn" id="yesReset">Reset demo</button>',()=>{$("noReset").onclick=closeModal;$("yesReset").onclick=()=>{balance=originalBalance;transactions=[...initialTransactions];hidden=false;updateBalance();renderTransactions();$("privacySwitch").checked=false;closeModal();toast("Demo account has been reset.")}}));
 $("todayLabel").textContent="TUESDAY, 29 DECEMBER 2026 · YOUR FINANCES AT A GLANCE";
 renderTransactions();renderBeneficiaries();updateBalance();
+
+// Demo-only browser sign-in. This is not real banking authentication.
+(function setupDemoAuth(){
+ const auth=$('authScreen'), app=$('appShell');
+ if(!auth||!app)return;
+ const DEMO_EMAIL='demo@seanbank.test', DEMO_PASSWORD='Demo1234';
+ const readUsers=()=>{try{return JSON.parse(localStorage.getItem('seanBankDemoUsers')||'[]')}catch(e){return []}};
+ const showApp=()=>{auth.style.display='none';app.style.display='block'};
+ const showAuth=()=>{app.style.display='none';auth.style.display='flex';$('loginForm').hidden=false;$('registerForm').hidden=true;$('authTitle').textContent='Sign in to your account';$('authDescription').textContent='Access your demo banking dashboard.';$('authSwitch').innerHTML='New to Sean Bank? <button type="button" id="showRegister">Create an account</button>';$('loginError').textContent='';bindSwitch()};
+ function bindSwitch(){const b=$('showRegister');if(b)b.onclick=()=>{$('loginForm').hidden=true;$('registerForm').hidden=false;$('authTitle').textContent='Create your account';$('authDescription').textContent='Set up a sample account to explore Sean Bank.';$('authSwitch').innerHTML='Already registered? <button type="button" id="showLogin">Sign in</button>';$('showLogin').onclick=showAuth}}
+ document.querySelectorAll('[data-toggle-password]').forEach(b=>b.addEventListener('click',()=>{const input=$(b.dataset.togglePassword);input.type=input.type==='password'?'text':'password';b.textContent=input.type==='password'?'Show':'Hide'}));
+ $('loginForm').addEventListener('submit',e=>{e.preventDefault();const email=$('loginEmail').value.trim().toLowerCase(),pass=$('loginPassword').value;const user=readUsers().find(u=>u.email===email&&u.password===pass);if((email===DEMO_EMAIL&&pass===DEMO_PASSWORD)||user){$('loginError').textContent='';showApp();return}$('loginError').textContent='Email or password is incorrect. Try the demo access details below.'});
+ $('registerForm').addEventListener('submit',e=>{e.preventDefault();const name=$('registerName').value.trim(),email=$('registerEmail').value.trim().toLowerCase(),password=$('registerPassword').value;const err=$('registerError');if(name.length<2){err.textContent='Please enter your full name.';return}if(password.length<6){err.textContent='Your password must be at least 6 characters.';return}const users=readUsers();if(email===DEMO_EMAIL||users.some(u=>u.email===email)){err.textContent='That email is already registered. Please sign in.';return}users.push({name,email,password});try{localStorage.setItem('seanBankDemoUsers',JSON.stringify(users));err.textContent='';$('loginEmail').value=email;$('loginPassword').value=password;showApp()}catch(e){err.textContent='Your browser could not save this demo account. Please use the demo access details.'}});
+ bindSwitch();
+ $('logoutBtn').addEventListener('click',()=>{closeModal();showAuth();$('loginPassword').value=''});
+})();
