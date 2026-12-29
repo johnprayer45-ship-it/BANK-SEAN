@@ -40,8 +40,8 @@
         <span class="brand-mark">S</span><span>SEAN<span class="brand-light">BANK</span></span>
       </a>
       <div class="profile-mini">
-        <div class="avatar">JS</div>
-        <div><strong>John Sean</strong><small>Personal account</small></div>
+        <div class="avatar" id="profileInitials">JS</div>
+        <div><strong id="profileName">John Sean</strong><small>Personal account</small></div>
       </div>
       <p class="nav-label">MENU</p>
       <nav class="nav">
@@ -69,7 +69,7 @@
         <div class="top-actions">
           <span class="demo-pill">DEMO ACCOUNT</span>
           <button class="icon-btn" id="notifyBtn" aria-label="Notifications">♧<i></i></button>
-          <div class="top-avatar">JS</div>
+          <div class="top-avatar" id="topInitials">JS</div>
         </div>
       </header>
 
@@ -85,7 +85,7 @@
               <div class="balance-top"><span>Total account balance</span><span class="secure-tag">✦ Secure demo</span></div>
               <div class="balance-value" id="mainBalance">₦ 2,450,000.00</div>
               <div class="balance-foot"><span><i class="green-dot"></i> Available balance</span><button id="toggleBalance">Hide balance&nbsp; ◉</button></div>
-              <div class="balance-bottom"><div><small>ACCOUNT NUMBER</small><b>•••• •••• 4821</b></div><div><small>ACCOUNT TYPE</small><b>Personal savings</b></div><div class="card-chip">S</div></div>
+              <div class="balance-bottom"><div><small>ACCOUNT NUMBER</small><b id="displayAccountNumber">•••• •••• 4821</b></div><div><small>ACCOUNT TYPE</small><b>Personal savings</b></div><div class="card-chip">S</div></div>
             </article>
             <article class="stat-card"><div class="stat-head"><span>Income this month</span><span class="stat-icon income">↙</span></div><strong>₦ 850,000</strong><small class="positive">↗ 12.8% <span>vs last month</span></small><div class="mini-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></article>
             <article class="stat-card"><div class="stat-head"><span>Expenses this month</span><span class="stat-icon expense">↗</span></div><strong>₦ 325,400</strong><small class="muted">Across 18 transactions</small><div class="expense-line"><span style="width:64%"></span></div><small class="muted">64% of monthly budget used</small></article>
@@ -101,6 +101,7 @@
               <div class="quick-grid">
                 <button data-goto="transfer"><span class="quick-icon blue">⇧</span><b>Transfer</b><small>Send money</small></button>
                 <button data-action="deposit"><span class="quick-icon mint">＋</span><b>Add money</b><small>Demo deposit</small></button>
+                <button data-action="withdraw"><span class="quick-icon orange">↗</span><b>Withdraw</b><small>Demo withdrawal</small></button>
                 <button data-goto="cards"><span class="quick-icon purple">▭</span><b>My cards</b><small>Manage cards</small></button>
                 <button data-goto="transactions"><span class="quick-icon orange">▤</span><b>Statements</b><small>View activity</small></button>
               </div>
@@ -117,7 +118,7 @@
         <div id="view-transfer" class="view">
           <div class="form-layout"><section class="panel form-panel"><div class="panel-heading"><div><h2>Transfer money</h2><p>Move sample funds between demo accounts.</p></div><span class="secure-tag">✦ Demo only</span></div>
             <form id="transferForm">
-              <label>FROM ACCOUNT</label><div class="account-select"><span class="account-symbol">S</span><div><b>Sean Bank Savings</b><small>•••• 4821 · ₦2,450,000.00</small></div><span class="push">⌄</span></div>
+              <label>FROM ACCOUNT</label><div class="account-select"><span class="account-symbol">S</span><div><b>Sean Bank Savings</b><small><span id="fromAccountNumber">•••• 4821</span> · <span id="fromAccountBalance">₦2,450,000.00</span></small></div><span class="push">⌄</span></div>
               <label for="recipient">RECIPIENT ACCOUNT NAME</label><input id="recipient" required placeholder="e.g. Alex Morgan">
               <label for="bank">BANK</label><select id="bank" required><option value="">Choose a demo bank</option><option>Sean Bank</option><option>Access Bank</option><option>First Bank</option><option>GTBank</option><option>Zenith Bank</option></select>
               <label for="accountNumber">ACCOUNT NUMBER</label><input id="accountNumber" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" required placeholder="10-digit demo account number">
@@ -129,11 +130,11 @@
           </section><aside class="panel transfer-info"><div class="info-icon">♧</div><h3>Safe demo transfers</h3><p>Try the transfer flow using fictional recipient details. Your sample balance will update when you confirm.</p><div class="info-row"><span>Transfer fee</span><b>₦0.00</b></div><div class="info-row"><span>Processing time</span><b>Instant (simulation)</b></div><div class="info-row"><span>Daily demo limit</span><b>₦5,000,000</b></div></aside></div>
         </div>
 
-        <div id="view-cards" class="view"><section class="panel"><div class="panel-heading"><div><h2>My cards</h2><p>Manage your virtual demo cards.</p></div><button class="primary-btn" id="newCardBtn">＋ Add demo card</button></div><div class="cards-grid"><div class="bank-card"><div class="bank-card-top"><b>SEAN BANK</b><span>◉◉</span></div><small>PREMIUM DEBIT</small><div class="card-number">•••• &nbsp; •••• &nbsp; •••• &nbsp; 4821</div><div class="bank-card-bottom"><span>JOHN SEAN<small>CARD HOLDER</small></span><span>12/29<small>VALID THRU</small></span><b>VISA</b></div></div><div class="card-details"><span class="status-active">● Active demo card</span><h3>Sean Bank Virtual Card</h3><p>Use this sample card to explore the card management interface.</p><div class="info-row"><span>Card type</span><b>Virtual debit</b></div><div class="info-row"><span>Daily limit</span><b>₦500,000</b></div><button class="secondary-btn" id="freezeCard">❄ Freeze demo card</button></div></div></section></div>
+        <div id="view-cards" class="view"><section class="panel"><div class="panel-heading"><div><h2>My cards</h2><p>Manage your virtual demo cards.</p></div><button class="primary-btn" id="newCardBtn">＋ Add demo card</button></div><div class="cards-grid"><div class="bank-card"><div class="bank-card-top"><b>SEAN BANK</b><span>◉◉</span></div><small>PREMIUM DEBIT</small><div class="card-number">•••• &nbsp; •••• &nbsp; •••• &nbsp; 4821</div><div class="bank-card-bottom"><span id="cardHolderName">JOHN SEAN<small>CARD HOLDER</small></span><span>12/29<small>VALID THRU</small></span><b>VISA</b></div></div><div class="card-details"><span class="status-active">● Active demo card</span><h3>Sean Bank Virtual Card</h3><p>Use this sample card to explore the card management interface.</p><div class="info-row"><span>Card type</span><b>Virtual debit</b></div><div class="info-row"><span>Daily limit</span><b>₦500,000</b></div><button class="secondary-btn" id="freezeCard">❄ Freeze demo card</button></div></div></section></div>
 
         <div id="view-beneficiaries" class="view"><section class="panel"><div class="panel-heading"><div><h2>Beneficiaries</h2><p>Saved sample recipients for quick transfers.</p></div><button class="primary-btn" id="addBeneficiary">＋ Add beneficiary</button></div><div id="beneficiaryList" class="beneficiary-list"></div></section></div>
 
-        <div id="view-settings" class="view"><section class="panel settings-panel"><div class="panel-heading"><div><h2>Account settings</h2><p>Manage your demo profile preferences.</p></div></div><div class="setting-row"><div class="avatar">JS</div><div><b>John Sean</b><p>john.sean@example.test</p></div><button class="secondary-btn" id="editProfile">Edit profile</button></div><div class="setting-row"><div><b>Notifications</b><p>Receive demo activity notifications.</p></div><label class="switch"><input type="checkbox" checked><span></span></label></div><div class="setting-row"><div><b>Privacy mode</b><p>Hide balances on your dashboard.</p></div><label class="switch"><input type="checkbox" id="privacySwitch"><span></span></label></div><div class="setting-row"><div><b>Demo data</b><p>Reset the sample account to its original state.</p></div><button class="secondary-btn" id="resetData">Reset demo</button></div></section></div>
+        <div id="view-settings" class="view"><section class="panel settings-panel"><div class="panel-heading"><div><h2>Account settings</h2><p>Manage your demo profile preferences.</p></div></div><div class="setting-row"><div class="avatar" id="settingsInitials">JS</div><div><b id="settingsName">John Sean</b><p id="settingsEmail">john.sean@example.test</p></div><button class="secondary-btn" id="editProfile">Edit profile</button></div><div class="setting-row"><div><b>Notifications</b><p>Receive demo activity notifications.</p></div><label class="switch"><input type="checkbox" checked><span></span></label></div><div class="setting-row"><div><b>Privacy mode</b><p>Hide balances on your dashboard.</p></div><label class="switch"><input type="checkbox" id="privacySwitch"><span></span></label></div><div class="setting-row"><div><b>Demo data</b><p>Reset the sample account to its original state.</p></div><button class="secondary-btn" id="resetData">Reset demo</button></div></section></div>
 
         <div id="view-help" class="view"><section class="panel help-panel"><div class="help-icon">?</div><h2>How can we help?</h2><p>This is a demo banking website. No real financial services are connected.</p><div class="help-item"><b>Can I send real money?</b><p>No. Transfers only update sample data in this browser session.</p></div><div class="help-item"><b>Is my information stored?</b><p>This demo does not connect to a bank or server. Avoid entering real personal or financial information.</p></div><div class="help-item"><b>How do I reset the demo?</b><p>Open Settings and choose “Reset demo”.</p></div></section></div>
 
