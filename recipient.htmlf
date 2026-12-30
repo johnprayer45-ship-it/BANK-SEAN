@@ -7,9 +7,9 @@
 <title>Sean Bank Demo Recipient Portal</title>
 <script type="module">
 import { createClient } from
-"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+sb_publishable_F-Z2HPd_pzF1m2Bo0PPtXA_CvHHleWz
 
-// Add your own Supabase project details here.
+// sb_publishable_F-Z2HPd_pzF1m2Bo0PPtXA_CvHHleWz
 const SUPABASE_URL = "https://roojqvtlhjregbitlaid.supabase.co";
 const SUPABASE_KEY = "PASTE_YOUR_PUBLISHABLE_KEY_HERE";
 
