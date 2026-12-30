@@ -1,0 +1,251 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sean Bank Demo Recipient Portal</title>
+<script type="module">
+import { createClient } from
+"https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+// Add your own Supabase project details here.
+const SUPABASE_URL = "https://roojqvtlhjregbitlaid.supabase.co";
+const SUPABASE_KEY = "PASTE_YOUR_PUBLISHABLE_KEY_HERE";
+
+const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+let currentUser = null;
+
+const $ = id => document.getElementById(id);
+const message = (text, error=false) => {
+  $("message").textContent = text;
+  $("message").style.color = error ? "#b91c1c" : "#166534";
+};
+
+$("register").onclick = async () => {
+  const email = $("email").value.trim();
+  const password = $("password").value;
+  const bank = $("bank").value;
+
+  if (!email || password.length < 8) {
+    return message("Enter an email and a password of at least 8 characters.", true);
+  }
+
+  const { data, error } = await db.auth.signUp({
+    email,
+    password,
+    options: { data: { demo_bank: bank } }
+  });
+
+  if (error) return message(error.message, true);
+
+  if (data.session) {
+    message("Demo registration successful.");
+    await showDashboard(data.user);
+  } else {
+    message("Registration received. Check your email to confirm, then sign in.");
+  }
+};
+
+$("login").onclick = async () => {
+  const { data, error } = await db.auth.signInWithPassword({
+    email: $("email").value.trim(),
+    password: $("password").value
+  });
+
+  if (error) return message(error.message, true);
+  await showDashboard(data.user);
+};
+
+async function showDashboard(user) {
+  currentUser = user;
+  $("auth").hidden = true;
+  $("dashboard").hidden = false;
+  $("account").textContent = user.email;
+  $("bankName").textContent =
+    user.user_metadata?.demo_bank || "Demo recipient";
+  await loadAlerts();
+}
+
+async function loadAlerts() {
+  if (!currentUser) return;
+
+  const { data, error } = await db
+    .from("demo_notifications")
+    .select("id,sender_label,recipient_bank,amount,currency,description,reference,created_at")
+    .eq("recipient_user_id", currentUser.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    $("alerts").textContent = "Unable to load notifications.";
+    return;
+  }
+
+  $("alerts").replaceChildren();
+
+  if (!data.length) {
+    $("alerts").textContent = "No demo notifications yet.";
+    return;
+  }
+
+  data.forEach(item => {
+    const card = document.createElement("article");
+    card.className = "alert";
+
+    const heading = document.createElement("h3");
+    heading.textContent = "DEMO CREDIT NOTIFICATION";
+
+    const amount = document.createElement("strong");
+    amount.textContent =
+      `${item.currency} ${Number(item.amount).toLocaleString("en-NG", {
+        minimumFractionDigits: 2
+      })}`;
+
+    const details = document.createElement("p");
+    details.textContent =
+      `Demo sender: ${item.sender_label} · Recipient bank: ${item.recipient_bank}`;
+
+    const description = document.createElement("p");
+    description.textContent = item.description || "Simulated incoming credit";
+
+    const date = document.createElement("small");
+    date.textContent = new Date(item.created_at).toLocaleString();
+
+    const warning = document.createElement("p");
+    warning.className = "warning";
+    warning.textContent = "SIMULATION ONLY — NO REAL MONEY WAS RECEIVED.";
+
+    card.append(heading, amount, details, description, date, warning);
+    $("alerts").append(card);
+  });
+}
+
+$("logout").onclick = async () => {
+  await db.auth.signOut();
+  currentUser = null;
+  $("dashboard").hidden = true;
+  $("auth").hidden = false;
+  message("You have signed out.");
+};
+
+db.auth.getSession().then(({ data }) => {
+  if (data.session) showDashboard(data.session.user);
+});
+
+db.auth.onAuthStateChange((event, session) => {
+  if (event === "SIGNED_OUT") {
+    currentUser = null;
+    $("dashboard").hidden = true;
+    $("auth").hidden = false;
+  }
+});
+
+setInterval(loadAlerts, 15000);
+</script>
+
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #f1f5f9;
+  color: #172033;
+  font-family: Arial, sans-serif;
+}
+header {
+  background: #102b50;
+  color: white;
+  padding: 22px;
+  text-align: center;
+}
+main {
+  max-width: 650px;
+  margin: 30px auto;
+  padding: 20px;
+}
+.panel {
+  background: white;
+  padding: 24px;
+  border-radius: 14px;
+  box-shadow: 0 4px 20px #00000010;
+}
+input, select, button {
+  width: 100%;
+  padding: 13px;
+  margin: 8px 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-size: 15px;
+}
+button {
+  background: #123d70;
+  color: white;
+  cursor: pointer;
+  border: 0;
+}
+.alert {
+  border: 1px solid #bbf7d0;
+  background: #f0fdf4;
+  border-radius: 10px;
+  padding: 16px;
+  margin: 14px 0;
+}
+.alert strong {
+  display: block;
+  font-size: 24px;
+  color: #166534;
+}
+.warning {
+  color: #b45309;
+  font-weight: bold;
+  font-size: 12px;
+}
+small { color: #64748b; }
+#message { font-size: 14px; }
+</style>
+</head>
+
+<body>
+<header>
+  <h1>SEAN BANK</h1>
+  <p>Multi-Bank Demo Recipient Portal</p>
+  <strong>DEMO SYSTEM — NOT A REAL BANK</strong>
+</header>
+
+<main>
+<section id="auth" class="panel">
+  <h2>Recipient Login / Registration</h2>
+  <p>Use a demo email account. Do not enter real banking credentials.</p>
+
+  <input id="email" type="email" placeholder="Demo email address">
+  <input id="password" type="password" placeholder="Password">
+
+  <label for="bank">Choose demo bank profile</label>
+  <select id="bank">
+    <option>GTBank (Demo)</option>
+    <option>UBA (Demo)</option>
+    <option>Access Bank (Demo)</option>
+    <option>FirstBank (Demo)</option>
+    <option>Zenith Bank (Demo)</option>
+    <option>Fidelity Bank (Demo)</option>
+    <option>OPay (Demo)</option>
+    <option>Moniepoint (Demo)</option>
+    <option>Other (Demo)</option>
+  </select>
+
+  <button id="register">Create Demo Account</button>
+  <button id="login">Sign In</button>
+  <p id="message"></p>
+</section>
+
+<section id="dashboard" class="panel" hidden>
+  <h2>Recipient Demo Dashboard</h2>
+  <p>Signed in: <span id="account"></span></p>
+  <p>Selected demo bank: <strong id="bankName"></strong></p>
+  <h3>Incoming Notifications</h3>
+  <p>Notifications refresh automatically.</p>
+  <div id="alerts">Loading...</div>
+  <button id="logout">Sign Out</button>
+</section>
+</main>
+</body>
+</html>
