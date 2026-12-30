@@ -922,9 +922,47 @@ $("transferForm").addEventListener("submit", async e => {
     const input=$(b.dataset.togglePassword);
     input.type=input.type==="password"?"text":"password";
     b.textContent=input.type==="password"?"Show":"Hide";
-  }));
+  }));$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
 
-$("loginForm").addEventListener("submit", async e => {
+  const email = $("loginEmail").value.trim().toLowerCase();
+  const password = $("loginPassword").value;
+  const err = $("loginError");
+  const btn = $("loginForm").querySelector('button[type="submit"]');
+
+  err.textContent = "Signing in…";
+  if (btn) btn.disabled = true;
+
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    currentUser = data.user;
+    currentAccount = null;
+
+    await refreshCloudData();
+
+    if (!currentAccount) {
+      throw new Error("Your demo account record is missing. Please check Supabase.");
+    }
+
+    err.textContent = "";
+    auth.style.display = "none";
+    app.style.display = "block";
+
+  } catch (error) {
+    console.error("Login error:", error);
+    err.textContent = error.message || "Login failed.";
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+});
+
+
   e.preventDefault();
 
   const email = $("loginEmail").value.trim().toLowerCase();
