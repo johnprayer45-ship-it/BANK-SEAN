@@ -114,7 +114,532 @@
   $("closeModal").addEventListener("click",closeModal);
   $("modal").addEventListener("click",e=>{if(e.target===$("modal"))closeModal();});
 
-  $("transferForm").addEventListener("submit",async e=>{
+
+$("transferForm").addEventListener("submit", async e => {
+ e.preventDefault();
+
+ const name=$("recipient").value.trim();
+ const bank=$("bank").value;
+ const acct=$("accountNumber").value.trim();
+ const amount=Number($("amount").value);
+ const note=$("narration").value.trim();
+
+ if(!name||!bank||!/^\d{10}$/.test(acct)||!Number.isFinite(amount)||amount<100){
+  toast("Please check the transfer details.");
+  return;
+ }
+
+ if(!currentUser){
+  toast("Please sign in again.");
+  return;
+ }
+
+ if(amount>balance){
+  toast("Insufficient demo balance.");
+  return;
+ }
+
+ const isSeanBank = bank === "Sean Bank";
+
+ const reviewText = isSeanBank
+  ? `Sean Bank internal demo transfer to ${escapeHTML(name)} · Account ending ${acct.slice(-4)}. No real money will be sent.`
+  : `External bank simulation to ${escapeHTML(name)} at ${escapeHTML(bank)} · Account ending ${acct.slice(-4)}. Preview only: no funds will leave Sean Bank, no external account will be credited, and no recipient notification will be sent.`;
+
+ showModal(
+  "Review demo transfer",
+  reviewText,
+  `<div class="confirm-amount">${fmt(amount)}</div>
+   <div class="modal-actions">
+    <button class="secondary-btn" id="cancelTransfer">Cancel</button>
+    <button class="primary-btn" id="confirmTransfer">
+     ${isSeanBank ? "Confirm Sean Bank demo transfer" : "Run external bank simulation"}
+    </button>
+   </div>`,
+  () => {
+   $("cancelTransfer").onclick=closeModal;
+
+   $("confirmTransfer").onclick=async()=>{
+    const btn=$("confirmTransfer");
+    btn.disabled=true;
+    btn.textContent=isSeanBank ? "Processing demo transfer…" : "Running simulation…";
+
+    if(!isSeanBank){
+     closeModal();
+
+     showModal(
+      "External bank simulation complete",
+      `<b>SIMULATION ONLY — NOT SENT</b>
+       <p>Recipient: ${escapeHTML(name)}</p>
+       <p>Bank: ${escapeHTML(bank)}</p>
+       <p>Account ending: ${acct.slice(-4)}</p>
+       <p>Amount requested: ${fmt(amount)}</p>
+       <p>No money was transferred. No external account was credited. No SMS or recipient alert was sent. Your Sean Bank balance is unchanged.</p>`,
+      '<button class="primary-btn" id="finishExternalSimulation">Done</button>',
+      () => {
+       $("finishExternalSimulation").onclick=()=>{
+        closeModal();
+        $("transferForm").reset();
+        toast("External bank demo simulation finished. No funds were sent.");
+       };
+      }
+     );
+     return;
+    }
+
+    const {data,error}=await supabase.rpc(
+     "send_demo_transfer",
+     {
+      recipient_account:acct,
+      transfer_amount:amount,
+      transfer_description:note||("Transfer to "+name)
+     }
+    );
+
+    if(error){
+     btn.disabled=false;
+     btn.textContent="Confirm Sean Bank demo transfer";
+     toast(error.message||"Demo transfer could not be completed.");
+     return;
+    }
+
+    const result=Array.isArray(data)?data[0]:data;
+
+    if(result&&result.success===false){
+     btn.disabled=false;
+     btn.textContent="Confirm Sean Bank demo transfer";
+     toast(result.message||"Demo transfer was not completed.");
+     return;
+    }
+
+    closeModal();
+    $("transferForm").reset();
+    await refreshCloudData();
+    toast("Sean Bank demo transfer completed. No real money was sent.");
+   };
+  }
+ );
+});
+
+$("transferForm").addEventListener("submit", async e => {
+ e.preventDefault();
+
+ const name=$("recipient").value.trim();
+ const bank=$("bank").value;
+ const acct=$("accountNumber").value.trim();
+ const amount=Number($("amount").value);
+ const note=$("narration").value.trim();
+
+ if(!name||!bank||!/^\d{10}$/.test(acct)||!Number.isFinite(amount)||amount<100){
+  toast("Please check the transfer details.");
+  return;
+ }
+
+ if(!currentUser){
+  toast("Please sign in again.");
+  return;
+ }
+
+ if(amount>balance){
+  toast("Insufficient demo balance.");
+  return;
+ }
+
+ const isSeanBank = bank === "Sean Bank";
+
+ const reviewText = isSeanBank
+  ? `Sean Bank internal demo transfer to ${escapeHTML(name)} · Account ending ${acct.slice(-4)}. No real money will be sent.`
+  : `External bank simulation to ${escapeHTML(name)} at ${escapeHTML(bank)} · Account ending ${acct.slice(-4)}. Preview only: no funds will leave Sean Bank, no external account will be credited, and no recipient notification will be sent.`;
+
+ showModal(
+  "Review demo transfer",
+  reviewText,
+  `<div class="confirm-amount">${fmt(amount)}</div>
+   <div class="modal-actions">
+    <button class="secondary-btn" id="cancelTransfer">Cancel</button>
+    <button class="primary-btn" id="confirmTransfer">
+     ${isSeanBank ? "Confirm Sean Bank demo transfer" : "Run external bank simulation"}
+    </button>
+   </div>`,
+  () => {
+   $("cancelTransfer").onclick=closeModal;
+
+   $("confirmTransfer").onclick=async()=>{
+    const btn=$("confirmTransfer");
+    btn.disabled=true;
+    btn.textContent=isSeanBank ? "Processing demo transfer…" : "Running simulation…";
+
+    if(!isSeanBank){
+     closeModal();
+
+     showModal(
+      "External bank simulation complete",
+      `<b>SIMULATION ONLY — NOT SENT</b>
+       <p>Recipient: ${escapeHTML(name)}</p>
+       <p>Bank: ${escapeHTML(bank)}</p>
+       <p>Account ending: ${acct.slice(-4)}</p>
+       <p>Amount requested: ${fmt(amount)}</p>
+       <p>No money was transferred. No external account was credited. No SMS or recipient alert was sent. Your Sean Bank balance is unchanged.</p>`,
+      '<button class="primary-btn" id="finishExternalSimulation">Done</button>',
+      () => {
+       $("finishExternalSimulation").onclick=()=>{
+        closeModal();
+        $("transferForm").reset();
+        toast("External bank demo simulation finished. No funds were sent.");
+       };
+      }
+     );
+     return;
+    }
+
+    const {data,error}=await supabase.rpc(
+     "send_demo_transfer",
+     {
+      recipient_account:acct,
+      transfer_amount:amount,
+      transfer_description:note||("Transfer to "+name)
+     }
+    );
+
+    if(error){
+     btn.disabled=false;
+     btn.textContent="Confirm Sean Bank demo transfer";
+     toast(error.message||"Demo transfer could not be completed.");
+     return;
+    }
+
+    const result=Array.isArray(data)?data[0]:data;
+
+    if(result&&result.success===false){
+     btn.disabled=false;
+     btn.textContent="Confirm Sean Bank demo transfer";
+     toast(result.message||"Demo transfer was not completed.");
+     return;
+    }
+
+    closeModal();
+    $("transferForm").reset();
+    await refreshCloudData();
+    toast("Sean Bank demo transfer completed. No real money was sent.");
+   };
+  }
+ );
+});
+
+
+ e.preventDefault();
+
+ const name=$("recipient").value.trim();
+ const bank=$("bank").value;
+ const acct=$("accountNumber").value.trim();
+ const amount=Number($("amount").value);
+ const note=$("narration").value.trim();
+
+ if(!name||!bank||!/^\d{10}$/.test(acct)||!Number.isFinite(amount)||amount<100){
+  toast("Please check the transfer details.");
+  return;
+ }
+
+ if(!currentUser){
+  toast("Please sign in again.");
+  return;
+ }
+
+ if(amount>balance){
+  toast("Insufficient demo balance.");
+  return;
+ }
+
+ const isSeanBank = bank === "Sean Bank";
+
+ const reviewText = isSeanBank
+  ? `Sean Bank internal demo transfer to ${escapeHTML(name)} · Account ending ${acct.slice(-4)}. No real money will be sent.`
+  : `External bank simulation to ${escapeHTML(name)} at ${escapeHTML(bank)} · Account ending ${acct.slice(-4)}. Preview only: no funds will leave Sean Bank, no external account will be credited, and no recipient notification will be sent.`;
+
+ showModal(
+  "Review demo transfer",
+  reviewText,
+  `<div class="confirm-amount">${fmt(amount)}</div>
+   <div class="modal-actions">
+    <button class="secondary-btn" id="cancelTransfer">Cancel</button>
+    <button class="primary-btn" id="confirmTransfer">
+     ${isSeanBank ? "Confirm Sean Bank demo transfer" : "Run external bank simulation"}
+    </button>
+   </div>`,
+  () => {
+   $("cancelTransfer").onclick=closeModal;
+
+   $("confirmTransfer").onclick=async()=>{
+    const btn=$("confirmTransfer");
+    btn.disabled=true;
+    btn.textContent=isSeanBank ? "Processing demo transfer…" : "Running simulation…";
+
+    if(!isSeanBank){
+     closeModal();
+
+     showModal(
+      "External bank simulation complete",
+      `<b>SIMULATION ONLY — NOT SENT</b>
+       <p>Recipient: ${escapeHTML(name)}</p>
+       <p>Bank: ${escapeHTML(bank)}</p>
+       <p>Account ending: ${acct.slice(-4)}</p>
+       <p>Amount requested: ${fmt(amount)}</p>
+       <p>No money was transferred. No external account was credited. No SMS or recipient alert was sent. Your Sean Bank balance is unchanged.</p>`,
+      '<button class="primary-btn" id="finishExternalSimulation">Done</button>',
+      () => {
+       $("finishExternalSimulation").onclick=()=>{
+        closeModal();
+        $("transferForm").reset();
+        toast("External bank demo simulation finished. No funds were sent.");
+       };
+      }
+     );
+     return;
+    }
+
+    const {data,error}=await supabase.rpc(
+     "send_demo_transfer",
+     {
+      recipient_account:acct,
+      transfer_amount:amount,
+      transfer_description:note||("Transfer to "+name)
+     }
+    );
+
+    if(error){
+     btn.disabled=false;
+     btn.textContent="Confirm Sean Bank demo transfer";
+     toast(error.message||"Demo transfer could not be completed.");
+     return;
+    }
+
+    const result=Array.isArray(data)?data[0]:data;
+
+    if(result&&result.success===false){
+     btn.disabled=false;
+     btn.textContent="Confirm Sean Bank demo transfer";
+     toast(result.message||"Demo transfer was not completed.");
+     return;
+    }
+
+    closeModal();
+    $("transferForm").reset();
+    await refreshCloudData();
+    toast("Sean Bank demo transfer completed. No real money was sent.");
+   };
+  }
+ );
+});
+
+$("transferForm").addEventListener("submit", async e => {
+ e.preventDefault();
+
+ const name=$("recipient").value.trim();
+ const bank=$("bank").value;
+ const acct=$("accountNumber").value.trim();
+ const amount=Number($("amount").value);
+ const note=$("narration").value.trim();
+
+ if(!name||!bank||!/^\d{10}$/.test(acct)||!Number.isFinite(amount)||amount<100){
+  toast("Please check the transfer details.");
+  return;
+ }
+
+ if(!currentUser){
+  toast("Please sign in again.");
+  return;
+ }
+
+ if(amount>balance){
+  toast("Insufficient demo balance.");
+  return;
+ }
+
+ const isSeanBank = bank === "Sean Bank";
+
+ const reviewText = isSeanBank
+  ? `Sean Bank internal demo transfer to ${escapeHTML(name)} · Account ending ${acct.slice(-4)}. No real money will be sent.`
+  : `External bank simulation to ${escapeHTML(name)} at ${escapeHTML(bank)} · Account ending ${acct.slice(-4)}. Preview only: no funds will leave Sean Bank, no external account will be credited, and no recipient notification will be sent.`;
+
+ showModal(
+  "Review demo transfer",
+  reviewText,
+  `<div class="confirm-amount">${fmt(amount)}</div>
+   <div class="modal-actions">
+    <button class="secondary-btn" id="cancelTransfer">Cancel</button>
+    <button class="primary-btn" id="confirmTransfer">
+     ${isSeanBank ? "Confirm Sean Bank demo transfer" : "Run external bank simulation"}
+    </button>
+   </div>`,
+  () => {
+   $("cancelTransfer").onclick=closeModal;
+
+   $("confirmTransfer").onclick=async()=>{
+    const btn=$("confirmTransfer");
+    btn.disabled=true;
+    btn.textContent=isSeanBank ? "Processing demo transfer…" : "Running simulation…";
+
+    if(!isSeanBank){
+     closeModal();
+
+     showModal(
+      "External bank simulation complete",
+      `<b>SIMULATION ONLY — NOT SENT</b>
+       <p>Recipient: ${escapeHTML(name)}</p>
+       <p>Bank: ${escapeHTML(bank)}</p>
+       <p>Account ending: ${acct.slice(-4)}</p>
+       <p>Amount requested: ${fmt(amount)}</p>
+       <p>No money was transferred. No external account was credited. No SMS or recipient alert was sent. Your Sean Bank balance is unchanged.</p>`,
+      '<button class="primary-btn" id="finishExternalSimulation">Done</button>',
+      () => {
+       $("finishExternalSimulation").onclick=()=>{
+        closeModal();
+        $("transferForm").reset();
+        toast("External bank demo simulation finished. No funds were sent.");
+       };
+      }
+     );
+     return;
+    }
+
+    const {data,error}=await supabase.rpc(
+     "send_demo_transfer",
+     {
+      recipient_account:acct,
+      transfer_amount:amount,
+      transfer_description:note||("Transfer to "+name)
+     }
+    );
+
+    if(error){
+     btn.disabled=false;
+     btn.textContent="Confirm Sean Bank demo transfer";
+     toast(error.message||"Demo transfer could not be completed.");
+     return;
+    }
+
+    const result=Array.isArray(data)?data[0]:data;
+
+    if(result&&result.success===false){
+     btn.disabled=false;
+     btn.textContent="Confirm Sean Bank demo transfer";
+     toast(result.message||"Demo transfer was not completed.");
+     return;
+    }
+
+    closeModal();
+    $("transferForm").reset();
+    await refreshCloudData();
+    toast("Sean Bank demo transfer completed. No real money was sent.");
+   };
+  }
+ );
+});
+  
+$("transferForm").addEventListener("submit", async e => {
+ e.preventDefault();
+
+ const name=$("recipient").value.trim();
+ const bank=$("bank").value;
+ const acct=$("accountNumber").value.trim();
+ const amount=Number($("amount").value);
+ const note=$("narration").value.trim();
+
+ if(!name||!bank||!/^\d{10}$/.test(acct)||!Number.isFinite(amount)||amount<100){
+  toast("Please check the transfer details.");
+  return;
+ }
+
+ if(!currentUser){
+  toast("Please sign in again.");
+  return;
+ }
+
+ if(amount>balance){
+  toast("Insufficient demo balance.");
+  return;
+ }
+
+ const isSeanBank = bank === "Sean Bank";
+
+ const reviewText = isSeanBank
+  ? `Sean Bank internal demo transfer to ${escapeHTML(name)} · Account ending ${acct.slice(-4)}. No real money will be sent.`
+  : `External bank simulation to ${escapeHTML(name)} at ${escapeHTML(bank)} · Account ending ${acct.slice(-4)}. Preview only: no funds will leave Sean Bank, no external account will be credited, and no recipient notification will be sent.`;
+
+ showModal(
+  "Review demo transfer",
+  reviewText,
+  `<div class="confirm-amount">${fmt(amount)}</div>
+   <div class="modal-actions">
+    <button class="secondary-btn" id="cancelTransfer">Cancel</button>
+    <button class="primary-btn" id="confirmTransfer">
+     ${isSeanBank ? "Confirm Sean Bank demo transfer" : "Run external bank simulation"}
+    </button>
+   </div>`,
+  () => {
+   $("cancelTransfer").onclick=closeModal;
+
+   $("confirmTransfer").onclick=async()=>{
+    const btn=$("confirmTransfer");
+    btn.disabled=true;
+    btn.textContent=isSeanBank ? "Processing demo transfer…" : "Running simulation…";
+
+    if(!isSeanBank){
+     closeModal();
+
+     showModal(
+      "External bank simulation complete",
+      `<b>SIMULATION ONLY — NOT SENT</b>
+       <p>Recipient: ${escapeHTML(name)}</p>
+       <p>Bank: ${escapeHTML(bank)}</p>
+       <p>Account ending: ${acct.slice(-4)}</p>
+       <p>Amount requested: ${fmt(amount)}</p>
+       <p>No money was transferred. No external account was credited. No SMS or recipient alert was sent. Your Sean Bank balance is unchanged.</p>`,
+      '<button class="primary-btn" id="finishExternalSimulation">Done</button>',
+      () => {
+       $("finishExternalSimulation").onclick=()=>{
+        closeModal();
+        $("transferForm").reset();
+        toast("External bank demo simulation finished. No funds were sent.");
+       };
+      }
+     );
+     return;
+    }
+
+    const {data,error}=await supabase.rpc(
+     "send_demo_transfer",
+     {
+      recipient_account:acct,
+      transfer_amount:amount,
+      transfer_description:note||("Transfer to "+name)
+     }
+    );
+
+    if(error){
+     btn.disabled=false;
+     btn.textContent="Confirm Sean Bank demo transfer";
+     toast(error.message||"Demo transfer could not be completed.");
+     return;
+    }
+
+    const result=Array.isArray(data)?data[0]:data;
+
+    if(result&&result.success===false){
+     btn.disabled=false;
+     btn.textContent="Confirm Sean Bank demo transfer";
+     toast(result.message||"Demo transfer was not completed.");
+     return;
+    }
+
+    closeModal();
+    $("transferForm").reset();
+    await refreshCloudData();
+    toast("Sean Bank demo transfer completed. No real money was sent.");
+   };
+  }
+ );
+});
+
     e.preventDefault();
     const name=$("recipient").value.trim();
     const bank=$("bank").value;
