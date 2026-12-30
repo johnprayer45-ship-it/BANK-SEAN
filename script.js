@@ -924,7 +924,89 @@ $("transferForm").addEventListener("submit", async e => {
     b.textContent=input.type==="password"?"Show":"Hide";
   }));
 
-  $("loginForm").addEventListener("submit",async e=>{
+
+  e.preventDefault();
+
+  const email = $("loginEmail").value.trim().toLowerCase();
+  const password = $("loginPassword").value;
+  const err = $("loginError");
+  const btn = $("loginForm").querySelector('button[type="submit"]');
+
+  err.textContent = "Signing in…";
+  if (btn) btn.disabled = true;
+
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    if (!data.user) {
+      throw new Error("Login succeeded, but no user account was returned.");
+    }
+
+    await refreshCloudData();
+
+    if (!currentAccount) {
+      throw new Error(
+        "Login succeeded, but your demo account record is missing in Supabase."
+      );
+    }
+
+    err.textContent = "";
+    auth.style.display = "none";
+    app.style.display = "block";
+
+  } catch (error) {
+    console.error("Sean Bank login error:", error);
+    err.textContent = error.message || "Login failed. Please try again.";
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+});
+  e.preventDefault();
+
+  const email = $("loginEmail").value.trim().toLowerCase();
+  const password = $("loginPassword").value;
+  const err = $("loginError");
+  const btn = $("loginForm").querySelector('button[type="submit"]');
+
+  err.textContent = "Signing in…";
+  if (btn) btn.disabled = true;
+
+  try {
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if (error) throw error;
+
+    if (!data.user) {
+      throw new Error("Login succeeded, but no user account was returned.");
+    }
+
+    await refreshCloudData();
+
+    if (!currentAccount) {
+      throw new Error(
+        "Login succeeded, but your demo account record is missing in Supabase."
+      );
+    }
+
+    err.textContent = "";
+    auth.style.display = "none";
+    app.style.display = "block";
+
+  } catch (error) {
+    console.error("Sean Bank login error:", error);
+    err.textContent = error.message || "Login failed. Please try again.";
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+});
     e.preventDefault();
     const email=$("loginEmail").value.trim().toLowerCase();
     const password=$("loginPassword").value;
